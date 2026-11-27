@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* Layout: bandeau violet "il me reste", deux cartes de frais avec barres proportionnelles, bouton flottant + feuille de saisie */
+/* Layout: sélecteur de mois, bandeau violet "il me reste", deux cartes de frais avec barres proportionnelles, bouton flottant + feuilles de saisie */
 :root {
   --bg: #f6f5fb;
   --surface: #ffffff;
@@ -30,6 +30,7 @@
   --fixed: #6366f1;
   --other: #ea7a2f;
   --bad: #c2362b;
+  --good: #0b6b45;
   --fab: #1b1a2e;
   --fab-fg: #ffffff;
   --scrim: rgba(20, 18, 40, .5);
@@ -40,14 +41,14 @@
   :root:not([data-theme="light"]) {
     --bg: #12111d; --surface: #1c1b2c; --fg: #ecebf7; --muted: #a9a8c4; --line: #2a2940; --track: #2a2940;
     --hero: #4f46e5; --hero-sub: #dedcff; --hero-line: #9a93f5; --accent: #a5a0ff; --accent-fg: #14123a;
-    --fixed: #8b8ef7; --other: #f59a56; --bad: #ff7b6e; --fab: #ecebf7; --fab-fg: #1b1a2e; --scrim: rgba(0, 0, 0, .6);
+    --fixed: #8b8ef7; --other: #f59a56; --bad: #ff7b6e; --good: #5fd9a0; --fab: #ecebf7; --fab-fg: #1b1a2e; --scrim: rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12111d; --surface: #1c1b2c; --fg: #ecebf7; --muted: #a9a8c4; --line: #2a2940; --track: #2a2940;
   --hero: #4f46e5; --hero-sub: #dedcff; --hero-line: #9a93f5; --accent: #a5a0ff; --accent-fg: #14123a;
-  --fixed: #8b8ef7; --other: #f59a56; --bad: #ff7b6e; --fab: #ecebf7; --fab-fg: #1b1a2e; --scrim: rgba(0, 0, 0, .6);
+  --fixed: #8b8ef7; --other: #f59a56; --bad: #ff7b6e; --good: #5fd9a0; --fab: #ecebf7; --fab-fg: #1b1a2e; --scrim: rgba(0, 0, 0, .6);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -55,7 +56,7 @@ html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
   margin: 0; min-height: 100vh;
   background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px;
-  padding-block: 20px 120px;
+  padding-block: 20px 140px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -64,10 +65,14 @@ main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; 
 h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
 
-.top { display: flex; justify-content: space-between; align-items: baseline; }
-.top h1 { font-size: 24px; }
-.top span { font-size: 14px; color: var(--muted); }
+h1 { font-size: 24px; }
+.nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: center; }
+.navbtn { min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.navbtn:disabled { opacity: .35; cursor: default; }
+.mlabel { min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); font-family: var(--font-display); font-size: 18px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; cursor: pointer; padding: 4px 8px; }
+.mlabel small { font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--muted); }
 
 .hero { background: var(--hero); color: var(--hero-fg); border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hero .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--hero-sub); }
@@ -90,14 +95,15 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 .row .track { height: 5px; border-radius: 3px; background: var(--track); margin-top: 7px; }
 .row .fill { height: 100%; border-radius: 3px; transition: width .3s; }
 .empty { color: var(--muted); font-size: 14px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
-.note { color: var(--muted); font-size: 13px; text-align: center; }
-.reset { align-self: center; font-size: 13px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 0 14px; cursor: pointer; }
+.note { color: var(--muted); font-size: 13px; text-align: center; margin: 0; }
+.reset { font-size: 13px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 0 14px; cursor: pointer; }
 .reset.arm { color: var(--bad); border-color: var(--bad); }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 .fab { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); min-height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 26px; background: var(--fab); color: var(--fab-fg); font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 20px rgba(27, 26, 46, .25); cursor: pointer; }
 
 .scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
-.sheet { width: 100%; max-width: 520px; background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.sheet { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
 .sheet h2 { font-size: 20px; }
 .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: var(--track); border-radius: 14px; padding: 4px; }
 .seg button { min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 500; cursor: pointer; }
@@ -110,12 +116,18 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 .btn.danger { color: var(--bad); }
 .actions .wide { grid-column: 1 / -1; }
 
-[hidden] { display: none !important; }
-.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hlist { display: flex; flex-direction: column; }
+.hrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; width: 100%; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); color: var(--fg); cursor: pointer; padding: 8px 0; }
+.hrow .hm { font-weight: 600; }
+.hrow .hm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.hrow .hv { font-weight: 600; white-space: nowrap; color: var(--good); }
+.hrow .hv.neg { color: var(--bad); }
+.hrow[aria-current="true"] .hm::after { content: " ·  affiché"; font-weight: 400; color: var(--muted); font-size: 12px; }
+
 .locked main, .locked .fab { visibility: hidden; }
 .lock { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 16px; overflow-y: auto; }
 .lock h2 { font-size: 20px; text-align: center; }
-.lock .note { min-height: 20px; margin: 0; }
+.lock .note { min-height: 20px; }
 .dots { display: flex; gap: 14px; }
 .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
 .dots i.on { background: var(--accent); }
@@ -127,7 +139,17 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 </head>
 <body>
 <main>
-  <div class="top"><h1>Mon budget</h1><span id="month"></span></div>
+  <h1>Mon budget</h1>
+
+  <nav class="nav" aria-label="Choix du mois">
+    <button class="navbtn" id="prev" type="button" aria-label="Mois précédent">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="mlabel" id="mBtn" type="button" aria-label="Ouvrir l'historique des mois"><span id="mTxt"></span><small id="mTag"></small></button>
+    <button class="navbtn" id="next" type="button" aria-label="Mois suivant">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </nav>
 
   <section class="hero" aria-live="polite">
     <div>
@@ -148,6 +170,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
   </section>
 
   <p class="note" id="note">Exemples à remplacer par tes vrais chiffres. Touche une ligne pour la modifier.</p>
+  <p class="note">Un nouveau mois reprend ton salaire et tes frais fixes. Les autres frais repartent de zéro.</p>
   <div class="tools">
     <button class="reset" id="pinBtn" type="button">Activer un code PIN</button>
     <button class="reset" id="reset" type="button">Tout effacer</button>
@@ -175,6 +198,14 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
   </form>
 </div>
 
+<div class="scrim" id="hScrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+    <h2 id="hTitle">Historique</h2>
+    <div class="hlist" id="hList"></div>
+    <button type="button" class="btn" id="hClose">Fermer</button>
+  </div>
+</div>
+
 <div class="lock" id="lock" hidden>
   <h2 id="lockTitle">Entre ton code</h2>
   <div class="dots" id="dots" aria-hidden="true"></div>
@@ -186,38 +217,78 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
 
 <script>
 (function () {
-  var KEY = "mon-budget-v1";
+  var KEY1 = "mon-budget-v1", KEY2 = "mon-budget-v2";
   var fmt = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
-  var state = load() || {
-    salary: 2000, sample: true,
-    fixed: [{ n: "Loyer", a: 700 }, { n: "Assurance auto", a: 95 }, { n: "Électricité", a: 60 }, { n: "Forfait mobile", a: 15 }],
-    other: [{ n: "Courses", a: 250 }, { n: "Essence", a: 85 }, { n: "Sorties", a: 80 }]
-  };
-  var mode = null; // { type: "item", kind, index|null } ou { type: "salary" }
 
   function $(id) { return document.getElementById(id); }
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function parse(v) { var n = parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : NaN; }
   function sum(l) { return l.reduce(function (s, x) { return s + x.a; }, 0); }
   function plain(n) { return String(n).replace(".", ","); }
 
-  $("month").textContent = new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  /* ---- Mois ---- */
+  function keyOf(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  function shift(key, n) { var p = key.split("-"); return keyOf(new Date(+p[0], +p[1] - 1 + n, 1)); }
+  function label(key) {
+    var p = key.split("-");
+    var s = new Date(+p[0], +p[1] - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  var realKey = keyOf(new Date());
+  var view = realKey;
+
+  /* ---- Données : { months: { "2026-11": { salary, fixed:[{n,a}], other:[{n,a}] } }, sample } ---- */
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY2, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    var s = readJSON(KEY2);
+    if (s && s.months) return s;
+    var o = readJSON(KEY1);
+    if (o) {
+      var m = {}; m[realKey] = { salary: o.salary || 0, fixed: o.fixed || [], other: o.other || [] };
+      var migrated = { months: m, sample: !!o.sample };
+      try { localStorage.setItem(KEY2, JSON.stringify(migrated)); localStorage.removeItem(KEY1); } catch (e) {}
+      return migrated;
+    }
+    return null;
+  }
+  var state = load();
+  if (!state) {
+    var first = {}; first[realKey] = {
+      salary: 2000,
+      fixed: [{ n: "Loyer", a: 700 }, { n: "Assurance auto", a: 95 }, { n: "Électricité", a: 60 }, { n: "Forfait mobile", a: 15 }],
+      other: [{ n: "Courses", a: 250 }, { n: "Essence", a: 85 }, { n: "Sorties", a: 80 }]
+    };
+    state = { months: first, sample: true };
+  }
+
+  /* Un mois nouveau reprend le salaire et les frais fixes du dernier mois précédent ; les autres frais repartent de zéro. */
+  function carry(key) {
+    var prev = null;
+    Object.keys(state.months).forEach(function (k) { if (k < key && (prev === null || k > prev)) prev = k; });
+    if (prev === null) return { salary: 0, fixed: [], other: [] };
+    var p = state.months[prev];
+    return { salary: p.salary, fixed: p.fixed.map(function (x) { return { n: x.n, a: x.a }; }), other: [] };
+  }
+  function D() { return state.months[view] || carry(view); }          // lecture (ne crée rien)
+  function M() { if (!state.months[view]) state.months[view] = carry(view); return state.months[view]; } // écriture
+
+  if (!state.months[realKey]) { state.months[realKey] = carry(realKey); save(); }
+
+  /* ---- Affichage ---- */
+  var mode = null; // { type: "item", kind, index|null } ou { type: "salary" }
 
   function renderList(kind) {
     var box = $("list-" + kind); box.innerHTML = "";
-    var items = state[kind];
+    var d = D(), items = d[kind];
     if (!items.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = "Aucun frais pour l'instant."; box.appendChild(e); return; }
-    var max = Math.max.apply(null, state.fixed.concat(state.other).map(function (x) { return x.a; }).concat([1]));
+    var max = Math.max.apply(null, d.fixed.concat(d.other).map(function (x) { return x.a; }).concat([1]));
     items.forEach(function (it, i) {
       var b = document.createElement("button"); b.type = "button"; b.className = "row";
       b.setAttribute("aria-label", "Modifier " + it.n);
       var l1 = document.createElement("div"); l1.className = "l1";
       var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.n;
       var am = document.createElement("span"); am.className = "am num"; am.textContent = fmt.format(it.a);
-      if (state.salary > 0) {
-        var s = document.createElement("small"); s.textContent = " · " + Math.round(it.a / state.salary * 100) + " %"; am.appendChild(s);
-      }
+      if (d.salary > 0) { var s = document.createElement("small"); s.textContent = " · " + Math.round(it.a / d.salary * 100) + " %"; am.appendChild(s); }
       l1.append(nm, am);
       var tr = document.createElement("div"); tr.className = "track";
       var f = document.createElement("div"); f.className = "fill";
@@ -229,45 +300,75 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
     });
   }
 
+  function earliest() { return Object.keys(state.months).sort()[0]; }
+
   function render() {
-    var f = sum(state.fixed), o = sum(state.other), left = state.salary - f - o;
+    var d = D(), f = sum(d.fixed), o = sum(d.other), left = d.salary - f - o;
     var l = $("left"); l.textContent = fmt.format(left); l.classList.toggle("neg", left < 0);
-    $("salTxt").textContent = fmt.format(state.salary);
+    $("salTxt").textContent = fmt.format(d.salary);
     $("totF").textContent = fmt.format(f); $("totO").textContent = fmt.format(o);
     $("note").hidden = !state.sample;
+    $("mTxt").textContent = label(view);
+    $("mTag").textContent = view < realKey ? "Mois passé" : view > realKey ? "Mois à venir" : "Mois en cours";
+    $("prev").disabled = view <= earliest();
+    $("next").disabled = view >= shift(realKey, 1);
     renderList("fixed"); renderList("other");
   }
 
+  /* ---- Feuilles ---- */
   function setKind(k) {
     document.querySelectorAll("#seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.kind === k)); });
     $("seg").dataset.kind = k;
   }
-  function show() { $("scrim").hidden = false; }
-  function hide() { $("scrim").hidden = true; mode = null; }
+  function hide() { $("scrim").hidden = true; $("hScrim").hidden = true; mode = null; }
 
   function openItem(kind, index) {
     mode = { type: "item", kind: kind, index: index };
-    var it = index == null ? null : state[kind][index];
+    var it = index == null ? null : D()[kind][index];
     $("sheetTitle").textContent = it ? "Modifier le frais" : "Nouveau frais";
     $("seg").hidden = false; $("nameWrap").hidden = false; $("amtLabel").textContent = "Montant en €";
     setKind(kind);
     $("fName").value = it ? it.n : ""; $("fAmt").value = it ? plain(it.a) : "";
     $("del").hidden = !it;
-    show(); $("fName").focus();
+    $("scrim").hidden = false; $("fName").focus();
   }
   function openSalary() {
     mode = { type: "salary" };
-    $("sheetTitle").textContent = "Mon salaire";
+    $("sheetTitle").textContent = "Salaire de " + label(view).toLowerCase();
     $("seg").hidden = true; $("nameWrap").hidden = true; $("amtLabel").textContent = "Salaire net du mois en €";
-    $("fAmt").value = state.salary ? plain(state.salary) : ""; $("del").hidden = true;
-    show(); $("fAmt").focus();
+    var s = D().salary; $("fAmt").value = s ? plain(s) : ""; $("del").hidden = true;
+    $("scrim").hidden = false; $("fAmt").focus();
+  }
+  function openHistory() {
+    var keys = Object.keys(state.months);
+    if (keys.indexOf(realKey) < 0) keys.push(realKey);
+    keys.sort().reverse();
+    var box = $("hList"); box.innerHTML = "";
+    keys.forEach(function (k) {
+      var d = state.months[k] || carry(k), left = d.salary - sum(d.fixed) - sum(d.other);
+      var b = document.createElement("button"); b.type = "button"; b.className = "hrow";
+      if (k === view) b.setAttribute("aria-current", "true");
+      var m = document.createElement("span"); m.className = "hm"; m.textContent = label(k);
+      var sub = document.createElement("small"); sub.className = "num";
+      sub.textContent = "Frais " + fmt.format(sum(d.fixed) + sum(d.other)) + " sur " + fmt.format(d.salary);
+      m.appendChild(sub);
+      var v = document.createElement("span"); v.className = "hv num" + (left < 0 ? " neg" : ""); v.textContent = fmt.format(left);
+      b.append(m, v);
+      b.onclick = function () { view = k; hide(); render(); window.scrollTo(0, 0); };
+      box.appendChild(b);
+    });
+    $("hScrim").hidden = false;
   }
 
   $("fab").onclick = function () { openItem("fixed", null); };
   $("salBtn").onclick = openSalary;
   $("cancel").onclick = hide;
-  $("scrim").addEventListener("click", function (e) { if (e.target === $("scrim")) hide(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("scrim").hidden) hide(); });
+  $("hClose").onclick = hide;
+  $("mBtn").onclick = openHistory;
+  $("prev").onclick = function () { if (view > earliest()) { view = shift(view, -1); render(); } };
+  $("next").onclick = function () { if (view < shift(realKey, 1)) { view = shift(view, 1); render(); } };
+  ["scrim", "hScrim"].forEach(function (id) { $(id).addEventListener("click", function (e) { if (e.target === $(id)) hide(); }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
   document.querySelectorAll("#seg button").forEach(function (b) { b.onclick = function () { setKind(b.dataset.kind); }; });
 
   $("sheet").addEventListener("submit", function (e) {
@@ -275,27 +376,31 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
     var v = parse($("fAmt").value);
     if (mode.type === "salary") {
       if (isNaN(v)) { $("fAmt").focus(); return; }
-      state.salary = v;
+      M().salary = v;
     } else {
       var name = $("fName").value.trim();
       if (!name) { $("fName").focus(); return; }
       if (isNaN(v)) { $("fAmt").focus(); return; }
-      var kind = $("seg").dataset.kind, item = { n: name, a: v };
-      if (mode.index != null) state[mode.kind].splice(mode.index, 1);
-      state[kind].push(item);
+      var m = M(), kind = $("seg").dataset.kind;
+      if (mode.index != null) m[mode.kind].splice(mode.index, 1);
+      m[kind].push({ n: name, a: v });
     }
     state.sample = false; save(); hide(); render();
   });
   $("del").onclick = function () {
-    if (mode && mode.type === "item" && mode.index != null) { state[mode.kind].splice(mode.index, 1); state.sample = false; save(); hide(); render(); }
+    if (mode && mode.type === "item" && mode.index != null) { M()[mode.kind].splice(mode.index, 1); state.sample = false; save(); hide(); render(); }
   };
 
   var armed = false, timer;
   function disarm() { armed = false; $("reset").textContent = "Tout effacer"; $("reset").classList.remove("arm"); }
+  function wipe() {
+    state = { months: {}, sample: false };
+    state.months[realKey] = { salary: 0, fixed: [], other: [] };
+    view = realKey; save(); render();
+  }
   $("reset").onclick = function () {
-    if (!armed) { armed = true; $("reset").textContent = "Confirmer l'effacement ?"; $("reset").classList.add("arm"); timer = setTimeout(disarm, 3000); return; }
-    clearTimeout(timer); disarm();
-    state = { salary: 0, sample: false, fixed: [], other: [] }; save(); render();
+    if (!armed) { armed = true; $("reset").textContent = "Effacer tous les mois ?"; $("reset").classList.add("arm"); timer = setTimeout(disarm, 3000); return; }
+    clearTimeout(timer); disarm(); wipe();
   };
 
   /* ---- Code PIN ---- */
@@ -304,7 +409,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
   var fArmed = false;
   var TITLES = { unlock: "Entre ton code", set1: "Choisis un code à 4 chiffres", set2: "Confirme ton code", remove: "Entre ton code pour le retirer" };
 
-  function getPin() { try { return JSON.parse(localStorage.getItem(PINKEY)); } catch (e) { return null; } }
+  function getPin() { return readJSON(PINKEY); }
   function hashPin(pin, salt) {
     var txt = salt + ":" + pin;
     if (window.crypto && crypto.subtle && window.TextEncoder) {
@@ -381,9 +486,8 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
   $("lockCancel").onclick = closeLock;
   $("forgot").onclick = function () {
     if (!fArmed) { fArmed = true; this.textContent = "Effacer mes données et le code ?"; return; }
-    try { localStorage.removeItem(KEY); localStorage.removeItem(PINKEY); } catch (x) {}
-    state = { salary: 0, sample: false, fixed: [], other: [] };
-    closeLock(); refreshPinBtn(); render();
+    try { localStorage.removeItem(PINKEY); localStorage.removeItem(KEY1); } catch (x) {}
+    wipe(); closeLock(); refreshPinBtn();
   };
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && getPin() && $("lock").hidden) showLock("unlock");
@@ -392,7 +496,7 @@ h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
   refreshPinBtn();
   render();
   if (getPin()) showLock("unlock");
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  if ("serviceWorker" in navigator && location.protocol === "https:") { navigator.serviceWorker.register("sw.js").catch(function () {}); }
 })();
 </script>
 </body>
